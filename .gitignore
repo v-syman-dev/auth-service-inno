@@ -1,0 +1,43 @@
+# --- Secrets & logs ---
+.env
+.env.*
+!.env.example
+logs/
+*.log
+**/jwt/
+
+# --- Java / Maven ---
+target/
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+*.zip
+*.tar.gz
+
+# --- Node / Frontend ---
+node_modules/
+**/node_modules/
+dist/
+build/
+.npm/
+.eslintcache
+
+# --- IDEs (IntelliJ, VS Code, STS, NetBeans) ---
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.springBeans
+.sts4-cache
+nbproject/
+nbbuild/
+nbdist/
+*.swp
+
+# --- System ---
+.DS_Store
+Thumbs.db
