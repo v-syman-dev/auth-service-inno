@@ -1,0 +1,21 @@
+# ALREADY COMPILED
+target/
+*.jar
+*.war
+
+#IDE
+.idea/
+.vscode/
+
+# GIT
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+
+# LOGS / LOCAL CONFIGS
+logs/
+*.log
+.env
