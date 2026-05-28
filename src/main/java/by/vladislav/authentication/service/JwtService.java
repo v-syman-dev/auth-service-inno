@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import by.vladislav.authentication.entity.JwtPayload;
 import by.vladislav.authentication.entity.UserDetailsImpl;
+import by.vladislav.authentication.exception.CustomJwtException;
 import by.vladislav.authentication.parser.RSAKeyParser;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -102,9 +103,9 @@ public class JwtService {
           claims.getExpiration());
 
     } catch (ExpiredJwtException e) {
-      throw new RuntimeException("JWT expired");
+      throw new CustomJwtException("JWT expired");
     } catch (Exception e) {
-      throw new RuntimeException("JWT invalid");
+      throw new CustomJwtException("JWT invalid");
     }
   }
 
@@ -116,29 +117,29 @@ public class JwtService {
   public void validateAccessToken(JwtPayload payload) {
     if (!ACCESS_TYPE.equals(payload.type())) {
       log.info(ACCESS_TYPE + "==" + payload.type());
-      throw new RuntimeException("Invalid token type");
+      throw new CustomJwtException("Invalid token type");
     }
 
     if (!SERVICE_NAME.equals(payload.issuer())) {
-      throw new RuntimeException("Invalid token issuer");
+      throw new CustomJwtException("Invalid token issuer");
     }
 
     if (payload.expiration().before(new Date())) {
-      throw new RuntimeException("Token expired");
+      throw new CustomJwtException("Token expired");
     }
   }
 
   public void validateRefreshToken(JwtPayload payload) {
     if (!REFRESH_TYPE.equals(payload.type())) {
-      throw new RuntimeException("Invalid token type");
+      throw new CustomJwtException("Invalid token type");
     }
 
     if (!SERVICE_NAME.equals(payload.issuer())) {
-      throw new RuntimeException("Invalid token issuer");
+      throw new CustomJwtException("Invalid token issuer");
     }
 
     if (payload.expiration().before(new Date())) {
-      throw new RuntimeException("Token expired");
+      throw new CustomJwtException("Token expired");
     }
   }
 }

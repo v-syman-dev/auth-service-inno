@@ -1,5 +1,6 @@
 package by.vladislav.authentication.service;
 
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -16,6 +17,8 @@ import by.vladislav.authentication.entity.dto.request.LoginRegisterRequest;
 import by.vladislav.authentication.entity.dto.response.AuthenticationResponse;
 import by.vladislav.authentication.entity.dto.response.UserRegisteredEvent;
 import by.vladislav.authentication.entity.dto.response.UserResponse;
+import by.vladislav.authentication.exception.EntityAlreadyExistsException;
+import by.vladislav.authentication.exception.EntityNotFoundException;
 import by.vladislav.authentication.mapper.UserMapper;
 import by.vladislav.authentication.repository.RoleRepository;
 import by.vladislav.authentication.repository.TokenRepository;
@@ -52,10 +55,11 @@ public class AuthService {
   @Transactional
   public UserResponse register(LoginRegisterRequest registerRequest) {
 
-    Role role = roleRepository.findByName(ROLE_USER).orElseThrow();
+    Role role = roleRepository.findByName(ROLE_USER).orElseThrow(
+        () -> new EntityNotFoundException("ROLE", "name", ROLE_USER));
 
     if (userRepository.existsByUsername(registerRequest.username())) {
-      throw new RuntimeException("Username already exists");
+      throw new EntityAlreadyExistsException("Username already exists");
     }
 
     User newUser = User.builder()
@@ -93,7 +97,7 @@ public class AuthService {
     UserDetailsImpl userDetails = (UserDetailsImpl) auth.getPrincipal();
 
     User user = userRepository.findById(userDetails.getId()).orElseThrow(
-        () -> new RuntimeException());
+        () -> new EntityNotFoundException("USER", "id", userDetails.getId()));
 
     String accessToken = jwtService.generateAccessToken(userDetails);
     String refreshToken = jwtService.generateRefreshToken(userDetails);
@@ -116,11 +120,11 @@ public class AuthService {
 
     User user = userRepository.findById(payload.id())
         .orElseThrow(
-            () -> new RuntimeException());
+            () -> new EntityNotFoundException("USER", "id", payload.id()));
 
     Token existingToken = tokenRepository.findByRefreshToken(incomingRefreshToken)
         .orElseThrow(
-            () -> new RuntimeException());
+            () -> new EntityNotFoundException("REFRESH_TOKEN", "refresh token", incomingRefreshToken));
 
     if (!existingToken.getUser().getId().equals(user.getId())) {
       throw new RuntimeException("Something went wrong with refreshToken and user(id not matched)");
