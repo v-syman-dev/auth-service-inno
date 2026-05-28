@@ -5,6 +5,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import by.vladislav.authentication.entity.JwtPayload;
 import by.vladislav.authentication.entity.Role;
@@ -13,6 +14,7 @@ import by.vladislav.authentication.entity.User;
 import by.vladislav.authentication.entity.UserDetailsImpl;
 import by.vladislav.authentication.entity.dto.request.LoginRegisterRequest;
 import by.vladislav.authentication.entity.dto.response.AuthenticationResponse;
+import by.vladislav.authentication.entity.dto.response.UserRegisteredEvent;
 import by.vladislav.authentication.entity.dto.response.UserResponse;
 import by.vladislav.authentication.mapper.UserMapper;
 import by.vladislav.authentication.repository.RoleRepository;
@@ -29,6 +31,8 @@ public class AuthService {
 
   private static final String ROLE_USER = "ROLE_USER";
 
+  private static final String USER_SERVICE_PATH = "/internal/users";
+
   private final TokenRepository tokenRepository;
 
   private final UserRepository userRepository;
@@ -42,6 +46,8 @@ public class AuthService {
   private final PasswordEncoder passwordEncoder;
 
   private final UserMapper userMapper;
+
+  private final RestClient userServiceRestClient;
 
   @Transactional
   public UserResponse register(LoginRegisterRequest registerRequest) {
@@ -59,6 +65,22 @@ public class AuthService {
         .build();
 
     User savedUser = userRepository.save(newUser);
+
+    UserRegisteredEvent event = new UserRegisteredEvent(
+        savedUser.getId(),
+        savedUser.getUsername());
+
+    try {
+      userServiceRestClient.post()
+          .uri(USER_SERVICE_PATH)
+          .contentType(MediaType.APPLICATION_JSON)
+          .body(event)
+          .retrieve()
+          .toBodilessEntity();
+
+    } catch (Exception e) {
+      throw new RuntimeException("User registration failed(user service in not responding)", e);
+    }
 
     return userMapper.toResponse(savedUser);
   }
